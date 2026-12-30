@@ -7,9 +7,11 @@ parallax and up to 50 pictures per second on an unmodified 3.5 MHz machine. And 
 
 ## Download
 
-**[⬇ Download gotham-street.tap](gotham-street.tap?raw=true)** (version 1.0, 78 KB, one tape for all four machines)
+**[⬇ Download gotham-street.tap](https://github.com/slvslvslv/zx-gotham-street/raw/main/gotham-street.tap)** (version 1.0, 78 KB, one tape for all four machines)
 
-**[⬇ Download gotham-street-plus3.dsk](gotham-street-plus3.dsk?raw=true)** (version 1.0, disk image for the Spectrum +3)
+**[⬇ Download gotham-street-plus3.dsk](https://github.com/slvslvslv/zx-gotham-street/raw/main/gotham-street-plus3.dsk)** (version 1.0, disk image for the Spectrum +3)
+
+If nothing happens inside an app like X, open this page in Safari, Chrome or another browser.
 
 ## Trailer
 
