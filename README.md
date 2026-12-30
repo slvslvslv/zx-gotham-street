@@ -23,9 +23,9 @@ Recorded at true speed: the GIFs show every picture for exactly as long as the S
 
 | | |
 |---|---|
-| ![Walking down the street, three layers move at different speeds](gifs/street.gif) A walk down the street | ![Punches, an uppercut and a shot](gifs/fists.gif) Punches, an uppercut and a last shot |
-| ![An uppercut, then a flying kick](gifs/kicks.gif) An uppercut, then a flying kick | ![Two drones are shot down](gifs/gun.gif) The gun is best against drones |
-| ![An enemy blocks a bullet and is kicked and swept off their feet](gifs/block.gif) Bullets blocked? Kick and sweep | ![Enemies come from both sides](gifs/crowd.gif) Later they come from both sides |
+| ![Walking down the street, three layers move at different speeds](gifs/street.gif) A walk down the street, a drone and a ninja in the way | ![A ninja is beaten with punches, a drone is shot down](gifs/fists.gif) Fists for the ninja, a bullet for the drone |
+| ![A flying kick, a kick and a shot](gifs/kicks.gif) A flying kick, a kick and a last shot | ![After an uppercut the hero shoots at a drone](gifs/gun.gif) The gun is best against drones |
+| ![An enemy blocks a bullet and is kicked and swept off their feet](gifs/block.gif) Bullets blocked? Kick and sweep | ![Three ruffians at once are beaten one after another](gifs/crowd.gif) Later they come in threes |
 
 ## The loader
 
@@ -76,7 +76,7 @@ health is gone.
 |---|---|
 | ![Uppercut](screenshots/combo.png) Uppercut | ![Flying kick](screenshots/flying.png) Flying kick |
 | ![Sweep](screenshots/sweep.png) Sweep | ![An enemy blocks](screenshots/blocked.png) Blocked: use your fists |
-| ![Drone](screenshots/drone.png) A drone | ![Two enemies and a bonus](screenshots/crowd.png) Wave 7 |
+| ![Drone](screenshots/drone.png) A drone | ![Three enemies at once](screenshots/crowd.png) Three at once in wave 7 |
 | ![A heart to pick up](screenshots/bonus.png) A heart for health | ![New record](screenshots/record.png) A new record |
 
 ## Controls
@@ -101,8 +101,9 @@ how the engine and the loader work.
 
 ## Good to know
 
-- Speed: up to 50 pictures per second on the 128 and +2. With three enemies at once a picture is missed now and then.
-  The +2A and +3 are a little slower, and in crowded fights the picture can tear for a moment.
+- Speed: up to 50 pictures per second on the 128 and +2. With three enemies close to you it is about 38. The game
+  itself keeps its speed. The +2A and +3 are a little slower at drawing, and in crowded fights the picture can tear for
+  a moment.
 - Tested in emulators only, not yet on a real Spectrum.
 - It needs the exact timing of an original Spectrum, so it does not run on a Pentagon and other clones.
 - A fan-made game. Not related to DC Comics, Batman or any other owner of the name Gotham.

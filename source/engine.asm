@@ -98,25 +98,43 @@ games:  call music
         call beeper
         call G_HUD
         call logic              ; the keys, the hero and the camera
-        ld hl,waits
-        ld a,(load)             ; the enemies: they may think a frame later if this one is heavy,
-        cp HEAVIER              ; but not more than PATIENCE times in a row
-        jr c,thinks
-        inc (hl)
-        ld a,(hl)
-        cp PATIENCE+1
-        jr c,late
-thinks: ld (hl),0
-        ld a,(landed)           ; or if somebody has just been hit
+        ld a,(stopt)            ; a hit has stopped everybody
         or a
-        call z,logic2
+        jp nz,G_RULES
+        ld hl,waits             ; the enemies: they may take their step a frame later if this one is
+        ld a,(landed)           ; heavy, or if somebody has just been hit, but then they take two
+        or a
+        jr nz,late
+        ld a,(load)
+        cp HEAVIER
+        jr c,thinks
+        ld a,(hl)
+        cp PATIENCE
+        jr c,late
+thinks: call catchup
         jp G_RULES
-late:   ld a,OWED
+late:   inc (hl)
+        ld a,OWED
         ld (owed),a
         ld a,(over)             ; (the end of the game takes its time by these)
         or a
         ret z
         jp G_RULES
+
+; The enemies' step, and those they owe.
+catchup: call logic2
+        ld a,(stopt)
+        ld hl,landed
+        or (hl)
+        ret nz
+        ld hl,waits
+        or (hl)
+        ret z
+        ld a,(load)             ; (in a full picture one is enough)
+        cp CATCH
+        ret nc
+        dec (hl)
+        jr catchup
         endif
 
 ; ==================================================================== phase B
@@ -243,7 +261,8 @@ se1:    ld a,l
 ; ones, pictures and colours alike, and so has the empty bus; in the first line of the
 ; window every byte has an odd number. The slowed read keeps the second loop in step with
 ; the display, so it always looks when there is something to see.
-beam:   ld a,PAGE0
+beam:   ld de,-235              ; the beam must come within so many turns: 17600 T
+beam2:  ld a,PAGE0
         out (0FDh),a
         xor a
         out (0FEh),a
@@ -259,20 +278,40 @@ beam:   ld a,PAGE0
         inc h
         endm
         ld bc,00FFh
-        ld de,5B00h
-poll1:  inc hl                  ; 37 T a turn
+        ex de,hl
+        ld de,1
+poll1:  in a,(c)                ; two looks in 75 T: so they find the row wherever they begin
+        cp ROW3
+        jr z,poll3
         in a,(c)
         cp ROW3
-        jr nz,poll1
-        inc de                  ; and again 32 T later, or it was a piece of a picture
+        jr z,poll3
+        add hl,de
+        jr nc,poll1
+; Nobody who is in time waits as long as this: the picture has been missed, and the last one is
+; shown once more. There is nothing to do now for more than half of a frame, so everybody takes
+; the step that is missing, and the music plays on. So a scene that is too heavy for 50 pictures
+; a second gets fewer of them, but no slow motion.
+        call music
+        xor a
+        ld (load),a
+        call logic
+        call catchup
+        call G_RULES
+        call setup
+        call skacc
+        ld d,0                  ; (but only one step)
+        jp beam2
+poll3:  ld a,i                  ; and again 48 T later, or it was a piece of a picture (nowhere in
+        nop                     ; the sky are two such bytes 12 columns apart; 10 columns would not do)
+        nop
         in a,(c)
         cp ROW3
         jr nz,poll1
         ex (sp),hl              ; 58 T, for the next look
         ex (sp),hl
-        rept 5
-        nop
-        endm
+        ld de,5B00h
+        ld hl,0
         ld sp,wallp
 poll2:  in a,(c)
         ld a,(de)
@@ -311,19 +350,19 @@ rf2:    ld de,0
 ; colours, 32 lines, and the haze.
 SKYCOST equ 7
 
-sky:
 skacc:  ld a,(dx)
         ld hl,sk_acc
         add a,(hl)
         cp 72                   ; it may lag behind, but not for ever
-        jp p,sk1
+        ret p
         cp -72
-        jp m,sk1
+        ret m
         ld (hl),a
+        ret
         if P3
-sk1:    ret
         else
-sk1:    ld a,(roof_at)          ; the roofs' share: of this frame, not of the next one
+sky:    call skacc
+        ld a,(roof_at)          ; the roofs' share: of this frame, not of the next one
         and 7Eh
         rrca
         add a,ROOFCOST mod 256
@@ -1760,7 +1799,7 @@ ca3:    push bc
 ; What flies. It hits like a fighter with a very short reach.
 shots:  ld a,(waits)            ; (what flies can wait for a frame if this one is as heavy as can be)
         cp PATIENCE
-        jr z,$+8
+        jr nc,$+8
         ld a,(load)
         cp HEAVIEST
         ret nc
@@ -2097,12 +2136,15 @@ dea1:   ld hl,S_LIE
         jp script
 
 fall:   bit 1,(ix+F_ON)         ; whoever changes his height is dear to draw: while the hero
-        jr z,fa3                ; is in the air, the others fall in turns
+        jr z,fa3                ; is in the air, the others fall in turns,
         ld a,(FIGHT+F_ACT)
         cp A_AIR
         jr nz,fa3
         call turn
         ret c
+        inc (ix+F_AT)           ; two steps at a time
+        ld c,(ix+F_VX)
+        call shiftx
 fa3:    ld a,(ix+F_AT)
         inc a
         cp FALLN
@@ -2312,7 +2354,7 @@ st10:   ld a,b
         jr z,st11
         ld a,(iy+F_ACT)         ; he raises his arms, unless he is about to strike
         or a
-        jr nz,stno
+        jr nz,stgo
         push ix
         push iy
         pop ix
@@ -2337,12 +2379,13 @@ stc:    ld a,A_HIT
         jr z,std
         ld (ix+F_VX),-2
 std:    pop ix
-        jr stno
+stgo:   jr stno
 stfly:  ld a,(iy+F_ON)
         cp 3
         jr z,stpuff             ; a beaten ninja is gone in a cloud of smoke
         ld (iy+F_ACT),A_FALL    ; knocked off the feet
         ld (iy+F_AT),0
+        ld (iy+F_Z),FALL0       ; (from the air too: his picture is ready for the heights of a fall only)
         ld (iy+F_POSE),P_FALL
         rra
         jr c,ste
@@ -2375,7 +2418,7 @@ turn:   ld a,ixl                ; C: in this frame it is not the turn of IX
         rrca
         rrca
         rrca
-        ld hl,ticks
+        ld hl,eticks
         add a,(hl)
         rra
         ret
@@ -2402,23 +2445,23 @@ S_SWEEP: db P_DUCK,4,0, P_SWEEP,3,ST_SWEEP, P_SWEEP,7,0, P_DUCK,4,0, 255
 S_HIT:  db P_HIT,12,0, 255
 S_LIE:  db P_LIE,28,0, 255
 S_UP:   db P_DUCK,10,0, 255
-S_PUNCH: db T_WIND,13,0, T_PUNCH,3,ST_THUG, T_PUNCH,8,0, 0,6,0, 255
-S_NPUNCH: db T_WIND,8,0, T_PUNCH,3,ST_THUG, T_PUNCH,6,0, 0,4,0, 255
+S_PUNCH: db T_WIND,WINDT,0, T_PUNCH,3,ST_THUG, T_PUNCH,8,0, 0,6,0, 255
+S_NPUNCH: db T_WIND,WINDN,0, T_PUNCH,3,ST_THUG, T_PUNCH,6,0, 0,4,0, 255
 S_HITT: db T_HIT,13,0, 255
 S_GUARD: db T_GUARD,9,0, 255
 S_LIET: db T_LIE,32,0, 255
 S_UPT:  db T_HIT,12,0, 255
 S_DEAD: db T_LIE,30,0, 255
 
-BLOWS:  db 38,4,0,FX_HIT,2,68,3,0       ; reach, harm, kind, sound, stop, flash y, x
-        db 38,5,0,FX_HIT,3,68,3,0
-        db 40,9,2,FX_HEAVY,5,62,1,0
-        db 36,7,0,FX_HIT,3,72,2,0
-        db 40,6,2,FX_HEAVY,4,102,3,0
-        db 40,8,2,FX_HEAVY,5,88,3,0
-wvharm: db 39,5,0,FX_HIT,3,68,3,0
+BLOWS:  db 38,4,0,FX_HIT,0,68,3,0       ; reach, harm, kind, sound, stop, flash y, x
+        db 38,5,0,FX_HIT,1,68,3,0
+        db 40,9,2,FX_HEAVY,2,62,1,0
+        db 36,7,0,FX_HIT,1,72,2,0
+        db 40,6,2,FX_HEAVY,2,102,3,0
+        db 40,8,2,FX_HEAVY,2,88,3,0
+wvharm: db 39,5,0,FX_HIT,1,68,3,0
 BSHOT:  db 18,SHOTHARM,0,FX_HIT,0,76,-2,0
-        db 14,6,0,FX_HIT,2,80,1,0
+        db 14,6,0,FX_HIT,1,80,1,0
 ST_JAB  equ 1
 ST_CROSS equ 2
 ST_UPPER equ 3
@@ -2455,6 +2498,7 @@ zerow:  dw 0
 px:     dw 0
 fpx:    dw 0
 ticks:  db 1
+eticks: db 1                    ; the enemies' own: they can be a step or two behind
 stepn:  db 0
 dx:     db 0
 kemp:   db 0
@@ -2581,6 +2625,8 @@ rdsp:   ld sp,0
 logic2: ld a,(stopt)
         or a
         ret nz
+        ld hl,eticks
+        inc (hl)
         ld hl,calm              ; they do not all attack at once
         cp (hl)
         jr z,lf0
@@ -2659,7 +2705,7 @@ th2:    ld (ix+F_FACE),c
         jr z,th3
         dec (ix+F_AI)
 th3:
-        ld a,(ticks)            ; to the hero's depth
+        ld a,(eticks)           ; to the hero's depth
         and 2
         jr nz,th4
         ld a,(FIGHT+F_Y)

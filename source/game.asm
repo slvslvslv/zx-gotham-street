@@ -1076,10 +1076,10 @@ newwave: ld hl,waved
         jr c,nw1
         ld a,40
 nw1:    ld (foehp),a
-        ld a,40
+        ld a,WVWAIT
         sub c
         ld (wvwait+1),a
-        ld a,34
+        ld a,WVCALM
         sub c
         ld (wvcalm+1),a
         ld a,c

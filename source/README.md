@@ -41,6 +41,9 @@ builds the +3's version and its disk.
 * **Multicolour without waiting.** The wall is still being drawn when the beam gets to
   the pavement. Its colour changes stand inside the wall's code, each at its exact clock
   tick, and so do the beeper's.
+* **No slow motion.** With three enemies near, one picture in four can't be ready in time. The
+  engine then waits almost a whole frame for the beam, and takes the step that is missing in
+  that time, music included. Enemies who had to wait for a turn take two steps at once later.
 * **Two kinds of Spectrum.** The 128 finds the beam by the *floating bus*. The +2A and +3
   have none and slow the processor down in another way, so there the engine counts its
   own time from the interrupt. Both versions keep everything at the same addresses: the
@@ -92,11 +95,13 @@ Only in emulators so far, not on a real Spectrum. The tape loads and plays in Fu
 128, +2, +2A and +3; a 48K is told that the game needs 128K. The disk loads and plays in
 Fuse on the +3: afterwards the memory is the same as that of the build, also when
 reads failed on the way. In a cycle-exact emulator
-the 128 version ran 24,000 frames without a wrong line; the other had a wrong colour on
-the pavement in 8 of 12,000. With three enemies at once a frame is missed now and then.
+the 128 version ran 72,000 frames without a wrong line; the other had a wrong colour on
+the pavement in 30 of 48,000, and in 2 of 100 the upper picture was not complete in time.
+On the 128 less than 2 of 100 frames are missed with up to two enemies near, and about 24 of
+100 with three. The game keeps its speed on both.
 It needs an original Spectrum's timing, so it does not run on a Pentagon and other
 clones, nor on a 48K.
 
 Programs that play it with the gun alone (standing still, backing away, or walking on with
 the finger on the button) never got past the first wave in 24 games. One that shoots,
-punches and kicks got to wave 8 on average.
+punches and kicks got to wave 7 on average.
