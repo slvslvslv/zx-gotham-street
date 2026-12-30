@@ -1,0 +1,27 @@
+# made by tape.py and build.py
+__pycache__/
+.sprites
+.wall
+*.bin
+*.sym
+*.ram
+*.z80
+*.pkl
+eng.inc
+gen.asm
+tab.asm
+ctab.asm
+gamedata.asm
+*gaps.asm
+tables.asm
+tapetab.asm
+show_.asm
+showtab.asm
+showdata.asm
+disktab.asm
+diskdata.asm
+layout.json
+street.tap
+street3.tap
+gotham-street.tap
+gotham-street-plus3.dsk
