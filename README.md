@@ -15,9 +15,9 @@ If nothing happens inside an app like X, open this page in Safari, Chrome or ano
 
 ## Trailer
 
-[![Watch the trailer](screenshots/trailer.png)](video/trailer.mp4)
+[![The trailer](screenshots/trailer.png)](https://github.com/slvslvslv/zx-gotham-street/raw/main/video/trailer.mp4)
 
-[Watch the trailer](video/trailer.mp4) (49 seconds, with sound). Everything in it was recorded from the game.
+[⬇ Download the trailer](https://github.com/slvslvslv/zx-gotham-street/raw/main/video/trailer.mp4) (video file, 4 MB, 49 seconds, with sound). Everything in it was recorded from the game.
 
 ## In motion
 
@@ -31,9 +31,9 @@ Recorded at true speed: the GIFs show every picture for exactly as long as the S
 
 ## The loader
 
-[![The bars of the tape run over the whole picture](gifs/loader.gif)](video/loader.mp4)
+[![The bars of the tape run over the whole picture](gifs/loader.gif)](https://github.com/slvslvslv/zx-gotham-street/raw/main/video/loader.mp4)
 
-[Watch the loader with sound](video/loader.mp4) (44 seconds of the eight and a half minutes).
+[⬇ Download the loader video](https://github.com/slvslvslv/zx-gotham-street/raw/main/video/loader.mp4) (video file, 4 MB, with sound, 44 seconds of the eight and a half minutes).
 
 - The classic loading bars leave the border and run over the whole television picture: round the moon, behind the city,
   broken on the water. They show what is on the tape at that moment.
